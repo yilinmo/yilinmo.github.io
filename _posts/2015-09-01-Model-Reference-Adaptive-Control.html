@@ -1,7 +1,6 @@
 ---
 layout: post
 title: Model Reference Adaptive Control
-comments: true
 permalink: mrac
 ---
 <hr>
@@ -151,14 +150,14 @@ plt.plot(t, hatkr, label=r<span style="color: #CC9393;">'$\hat k_r(t)$'</span>)
 plt.xlabel(<span style="color: #CC9393;">'Time(t)'</span>)
 plt.legend(loc = 0)
 fig.tight_layout()
-plt.savefig(<span style="color: #CC9393;">'../../public/mrac.png'</span>)
-<span style="color: #F0DFAF; font-weight: bold;">return</span> <span style="color: #CC9393;">'../../public/mrac.png'</span> <span style="color: #5F7F5F;"># </span><span style="color: #7F9F7F;">return the filename to org-mode</span>
+plt.savefig(<span style="color: #CC9393;">'/public/mrac.png'</span>)
+<span style="color: #F0DFAF; font-weight: bold;">return</span> <span style="color: #CC9393;">'/public/mrac.png'</span> <span style="color: #5F7F5F;"># </span><span style="color: #7F9F7F;">return the filename to org-mode</span>
 </pre>
 </div>
 
 
 <div class="figure">
-<p><img src="../../public/mrac.png" alt="mrac.png">
+<p><img src="/public/mrac.png" alt="mrac.png">
 </p>
 <p><span class="figure-number">Figure 1: </span>The simulation result for model reference adaptive control. Notice that \(e(t) = x(t) - x_m(t)\) converges to 0 and \(\hat k_x \rightarrow -2\) and \(\hat k_r \rightarrow 1\).</p>
 </div>

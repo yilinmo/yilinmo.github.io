@@ -1,40 +1,41 @@
 ---
 layout: page
 title: Notes
+description: Collected notes on mathematics, control theory, and scientific computing by Yilin Mo.
 ---
 
-Interesting Mathematics, control theory and other scientific notes that I collected. No guarantee for accuracy or that I understand them. You can annotate the page or leave comments below.
-
-<hr>
+<p class="lead">
+  Interesting mathematics, control theory, and other scientific notes that I collected. No guarantee for accuracy or that I understand them.
+</p>
 
 <div class="posts">
   {% for post in paginator.posts %}
-  <div class="post">
-    <h1 class="post-title">
-      <a href="{{ post.url }}">
-	{{ post.title }}
-      </a>
-    </h1>
-
-    <span class="post-date">{{ post.date | date_to_string }}</span>
-    {{ post.content | split:'<!--break-->' | first }}
+  <article class="post-card">
+    <h2 class="post-title">
+      <a href="{{ post.url }}">{{ post.title }}</a>
+    </h2>
+    <time class="post-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time>
+    <div class="post-excerpt">
+      {{ post.content | split:'<!--break-->' | first }}
+    </div>
     {% if post.content contains '<!--break-->' %}
-      <a href="{{ post.url }}">read more</a>
+      <a class="read-more" href="{{ post.url }}">Read more &rarr;</a>
     {% endif %}
-  </div>
-  <hr>
+  </article>
   {% endfor %}
 </div>
 
-<div class="pagination">
+{% if paginator.total_pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
   {% if paginator.next_page %}
-  <a class="pagination-item older" href="{{ paginator.next_page_path | prepend: site.baseurl | replace: '//', '/' }}">Older</a>
+  <a class="pagination-item older" href="{{ paginator.next_page_path | prepend: site.baseurl | replace: '//', '/' }}">&larr; Older</a>
   {% else %}
-  <span class="pagination-item older">Older</span>
+  <span class="pagination-item older">&larr; Older</span>
   {% endif %}
   {% if paginator.previous_page %}
-  <a class="pagination-item newer" href="{{ paginator.previous_page_path | prepend: site.baseurl | replace: '//', '/' }}">Newer</a>
+  <a class="pagination-item newer" href="{{ paginator.previous_page_path | prepend: site.baseurl | replace: '//', '/' }}">Newer &rarr;</a>
   {% else %}
-  <span class="pagination-item newer">Newer</span>
+  <span class="pagination-item newer">Newer &rarr;</span>
   {% endif %}
-</div>
+</nav>
+{% endif %}

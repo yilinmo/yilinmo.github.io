@@ -1,14 +1,13 @@
 ---
 layout: post
 title: How to Get Fair Results from a Biased Coin
-comments: true
 categories: math
 permalink: fair-results-from-a-biased-coin
 ---
 <hr>
 
 <p>
-<i>This is a test of <a href="http://orgmode.org/worg/org-contrib/babel/">org-babel</a>.</i>
+<i>This is a test of <a href="https://orgmode.org/worg/org-contrib/babel/">org-babel</a>.</i>
 </p>
 
 <div id="outline-container-orge7268cf" class="outline-2">
@@ -27,7 +26,7 @@ Our goal is to generate a "fair" binary random variable \(X\), with distribution
 </div>
 
 <div id="outline-container-orgc58dc14" class="outline-2">
-<h2 id="orgc58dc14"><a href="https://dornsifecms.usc.edu/assets/sites/520/docs/VonNeumann-ams12p36-38.pdf">Von Neumann's Solution</a></h2>
+<h2 id="orgc58dc14">Von Neumann's Solution</h2>
 <div class="outline-text-2" id="text-orgc58dc14">
 <p>
 One way to generate such a random variable is to:
@@ -119,11 +118,11 @@ However, some sequences may terminate early. For example, there are \(6\) possib
 </p>
 
 <p>
-In order to take this early termination into account, let us define \(m(k)\) as the number of heads after $k$-th coin toss. Then the coin toss sequence of length \(n\) can be uniquely determined by \(m(1),\,m(2),\,\dots,\,m(n)\). Indeed, the $k$-th coin toss is <b>H</b> if \(m(k) - m(k-1) = 1\). It is <b>T</b> if \(m(k) -m(k-1) = 0\). <sup><a id="fnr.2" class="footref" href="#fn.2">2</a></sup>
+In order to take this early termination into account, let us define \(m(k)\) as the number of heads after \(k\)-th coin toss. Then the coin toss sequence of length \(n\) can be uniquely determined by \(m(1),\,m(2),\,\dots,\,m(n)\). Indeed, the \(k\)-th coin toss is <b>H</b> if \(m(k) - m(k-1) = 1\). It is <b>T</b> if \(m(k) -m(k-1) = 0\). <sup><a id="fnr.2" class="footref" href="#fn.2">2</a></sup>
 </p>
 
 <p>
-We will call a \((n,m)\) sequence of to be valid if it does not terminate before the $n$-th toss<sup><a id="fnr.3" class="footref" href="#fn.3">3</a></sup>. In other words, for all \(k < n\), \(k\choose{m(k)}\) is odd. Let us define \(f(n,m)\) to be the number of valid \((n,m)\) sequences. 
+We will call a \((n,m)\) sequence of to be valid if it does not terminate before the \(n\)-th toss<sup><a id="fnr.3" class="footref" href="#fn.3">3</a></sup>. In other words, for all \(k < n\), \(k\choose{m(k)}\) is odd. Let us define \(f(n,m)\) to be the number of valid \((n,m)\) sequences. 
 </p>
 
 <div class="THEOREM">
@@ -341,14 +340,14 @@ plt.plot(p, l2)
 plt.xlabel(<span style="color: #CC9393;">'p'</span>)
 plt.ylabel(<span style="color: #CC9393;">'Expected Number of Tosses'</span>)
 fig.tight_layout()
-plt.savefig(<span style="color: #CC9393;">'../../public/expected-toss.png'</span>)
-<span style="color: #F0DFAF; font-weight: bold;">return</span> <span style="color: #CC9393;">'../../public/expected-toss.png'</span> <span style="color: #5F7F5F;"># </span><span style="color: #7F9F7F;">return the filename to org-mode</span>
+plt.savefig(<span style="color: #CC9393;">'/public/expected-toss.png'</span>)
+<span style="color: #F0DFAF; font-weight: bold;">return</span> <span style="color: #CC9393;">'/public/expected-toss.png'</span> <span style="color: #5F7F5F;"># </span><span style="color: #7F9F7F;">return the filename to org-mode</span>
 </pre>
 </div>
 
 
 <div class="figure">
-<p><img src="../../public/expected-toss.png" alt="expected-toss.png">
+<p><img src="/public/expected-toss.png" alt="expected-toss.png">
 </p>
 </div>
 </div>
@@ -439,7 +438,7 @@ We will define \(m(0) = 0\).
 </p></div></div>
 
 <div class="footdef"><sup><a id="fn.3" class="footnum" href="#fnr.3">3</a></sup> <div class="footpara"><p class="footpara">
-However, it can terminate at the $n$-th toss.
+However, it can terminate at the \(n\)-th toss.
 </p></div></div>
 
 <div class="footdef"><sup><a id="fn.4" class="footnum" href="#fnr.4">4</a></sup> <div class="footpara"><p class="footpara">

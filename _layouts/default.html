@@ -1,38 +1,31 @@
 <!DOCTYPE html>
-<html lang="en-us">
+<html lang="en" data-theme="light">
 
-  {% include head.html %}
+  {% assign has_math = false %}
+  {% if page.math or content contains '\(' or content contains '\[' or content contains '\begin{' %}
+    {% assign has_math = true %}
+  {% endif %}
+
+  {% include head.html has_math=has_math %}
 
   <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
 
-    {% include sidebar.html %}
+    <div class="site-shell">
+      {% include sidebar.html %}
 
-    <div class="content container">
-      {{ content }}
-
-      {% if page.comments %}
-      <div id="disqus_thread"></div>
-      <script type="text/javascript">
-	/* * * CONFIGURATION VARIABLES * * */
-	// Required: on line below, replace text in quotes with your forum shortname
-	var disqus_shortname = 'yilinmo';
-	
-	/* * * DON'T EDIT BELOW THIS LINE * * */
-	(function() {
-	var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-	dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-	(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-	})();
-      </script>
-      <noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript" rel="nofollow">comments powered by Disqus.</a></noscript>
-      {% endif %}
+      <main class="site-main" id="main-content">
+        <div class="content-inner">
+          {{ content }}
+        </div>
+        <footer class="site-footer">
+          <span>&copy; {{ site.time | date: '%Y' }} {{ site.author.name }}. Department of Automation, Tsinghua University.</span>
+          <a href="/atom.xml">RSS Feed</a>
+        </footer>
+      </main>
     </div>
 
-    <script src="/public/script/thmref.js"></script>
-
-    {% if page.comments %}
-    <script async defer src="//hypothes.is/embed.js"></script>
-    {% endif %}
-
+    <script defer src="{{ site.baseurl }}/public/script/site.js"></script>
+    <script defer src="{{ site.baseurl }}/public/script/thmref.js"></script>
   </body>
 </html>

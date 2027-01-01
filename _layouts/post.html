@@ -2,24 +2,31 @@
 layout: default
 ---
 
-<div class="post">
-  <h1 class="post-title">{{ page.title }}</h1>
-  <span class="post-date">{{ page.date | date_to_string }}</span>
-  {{ content }}
-</div>
+<article class="post">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a class="back-link" href="/notes/">&larr; Back to Notes</a>
+  </nav>
+  <header class="post-header">
+    <h1 class="post-title">{{ page.title }}</h1>
+    <time class="post-date" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+  </header>
+  <div class="post-body">
+    {{ content }}
+  </div>
+</article>
 
-<div class="related">
-  <h2>Related Posts</h2>
+{% if site.related_posts.size > 0 %}
+<section class="related" aria-labelledby="related-heading">
+  <h2 id="related-heading">Related Notes</h2>
   <ul class="related-posts">
     {% for post in site.related_posts limit:3 %}
       <li>
-        <h3>
-          <a href="{{ post.url }}">
-            {{ post.title }}
-            <small>{{ post.date | date_to_string }}</small>
-          </a>
-        </h3>
+        <a href="{{ post.url }}">
+          <span class="related-title">{{ post.title }}</span>
+          <time class="related-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+        </a>
       </li>
     {% endfor %}
   </ul>
-</div>
+</section>
+{% endif %}

@@ -2,7 +2,14 @@
 layout: default
 ---
 
-<div class="page">
+<article class="page">
+  {% if page.url contains '/papers/' %}
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a class="back-link" href="/publication.html">&larr; Back to Publications</a>
+  </nav>
+  {% endif %}
   <h1 class="page-title">{{ page.title }}</h1>
-  {{ content }}
-</div>
+  <div class="page-body">
+    {{ content }}
+  </div>
+</article>
