@@ -46,3 +46,10 @@ google_font_server: fonts.useso.com # 360 server for mainland China readers.
 
 plugins: 
         - jekyll-paginate
+
+exclude:
+  - GEMINI.md
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor/
