@@ -1,71 +1,120 @@
 ---
 layout: default
 title: Home
-description: Yilin Mo is an Associate Professor in the Department of Automation, Tsinghua University, researching secure control systems and networked control systems.
+description: Yilin Mo is an Associate Professor in the Department of Automation, Tsinghua University, researching robotics and autonomous systems, cyber-physical systems security, and networked control systems.
+wide: true
 ---
 
-<section class="home-hero">
-  <p class="home-eyebrow">Tsinghua University &middot; Department of Automation</p>
-  <h1 class="home-title">Yilin Mo <span style="font-weight:400;font-size:0.65em;color:var(--text-muted);font-family:var(--font-sans);">莫一林</span></h1>
-  <p class="home-subtitle">
-    Associate Professor, <a href="https://www.au.tsinghua.edu.cn/en/">Department of Automation</a>, <a href="https://www.tsinghua.edu.cn">Tsinghua University</a>
-  </p>
-  <div class="action-links">
-    <a class="btn-pill primary" href="mailto:ylmo@tsinghua.edu.cn">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-      ylmo@tsinghua.edu.cn
-    </a>
-    <a class="btn-pill" href="https://scholar.google.com/citations?user=UcpEexUAAAAJ" target="_blank" rel="noopener noreferrer">Google Scholar</a>
-    <a class="btn-pill" href="https://orcid.org/0000-0001-7937-6737" target="_blank" rel="noopener noreferrer">ORCID</a>
-    <a class="btn-pill" href="https://www.researchgate.net/profile/Yilin-Mo" target="_blank" rel="noopener noreferrer">ResearchGate</a>
-    <a class="btn-pill" href="/publication.html">Publications (134)</a>
-  </div>
-</section>
+{% assign m = site.data.scholar_metrics %}
+{% assign pubs = site.data.publications %}
+{% assign total_pubs = pubs.counts.books | plus: pubs.counts.journals | plus: pubs.counts.conferences | plus: pubs.counts.preprints %}
 
-<section aria-labelledby="bio-heading">
-  <h2 id="bio-heading">Biography</h2>
-  <p>
-    Yilin Mo is an Associate Professor in the Department of Automation, Tsinghua University. He received his Ph.D. in Electrical and Computer Engineering from Carnegie Mellon University in 2012 and his Bachelor of Engineering degree from the Department of Automation, Tsinghua University in 2007. Prior to his current position, he was a postdoctoral scholar at Carnegie Mellon University in 2013 and California Institute of Technology from 2013 to 2015. He held an assistant professor position in the School of Electrical and Electronic Engineering at Nanyang Technological University from 2015 to 2018. His research interests include secure control systems and networked control systems, with applications in sensor networks and power grids.
-  </p>
-</section>
+<section class="masthead-grid" aria-label="Faculty profile and biography">
+  <div>
+    <p class="masthead-eyebrow">Tsinghua University &middot; Department of Automation</p>
+    <h1 class="masthead-title">{{ site.title }} <span class="masthead-title-cn">莫一林</span></h1>
+    <p class="masthead-role">Associate Professor &middot; <a href="{{ site.department_url }}">Department of Automation</a>, <a href="{{ site.university_url }}">Tsinghua University</a></p>
 
-<section aria-labelledby="focus-heading">
-  <h2 id="focus-heading">Research Areas</h2>
-  <div class="card-grid">
-    <div class="info-card">
-      <h3>Security of Cyber-Physical Systems</h3>
-      <p>System-theoretic approaches to attack detection, physical watermarking, resilient state estimation, and privacy in multi-agent systems.</p>
-      <p><a href="/research.html#cps-security">Explore CPS Security &rarr;</a></p>
+    <div class="masthead-bio">
+      <p>Yilin Mo is an Associate Professor in the Department of Automation at Tsinghua University. He received his Ph.D. in Electrical and Computer Engineering from Carnegie Mellon University in 2012 and his B.Eng. degree from the Department of Automation, Tsinghua University in 2007.</p>
+      <p>Prior to his current appointment, he was a postdoctoral scholar at Carnegie Mellon University (2013) and the California Institute of Technology (2013&ndash;2015), and an Assistant Professor in the School of Electrical and Electronic Engineering at Nanyang Technological University (2015&ndash;2018). His research spans robotics and autonomous systems, cyber-physical systems security, and networked control systems, with applications in legged locomotion, dexterous manipulation, autonomous vehicles, sensor networks, and power grids.</p>
     </div>
-    <div class="info-card">
-      <h3>Networked Control Systems</h3>
-      <p>State estimation and control under packet loss and delay, offline sensor scheduling via convex optimization, and stochastic event-triggered sensing.</p>
-      <p><a href="/research.html#ncs">Explore Networked Control &rarr;</a></p>
+
+    <nav class="masthead-links" aria-label="Academic profiles">
+      <a href="mailto:{{ site.author.email }}">Email</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="{{ site.scholar_url }}" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="https://orcid.org/{{ m.orcid }}" target="_blank" rel="noopener noreferrer">ORCID</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="{{ site.researchgate_url }}" target="_blank" rel="noopener noreferrer">ResearchGate</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="/publication.html">Publications ({{ total_pubs }}) &rarr;</a>
+    </nav>
+
+    <div class="recruitment-note">
+      <strong>Prospective Students &amp; Postdocs:</strong> Accepting Ph.D. and Postdoctoral applications in Robotics, CPS Security, and Networked Control Systems. Send CV and statement to <a href="mailto:{{ site.author.email }}">{{ site.author.email }}</a>.
     </div>
   </div>
+
+  <aside class="masthead-aside" aria-label="Portrait, metrics, and contact">
+    <div class="portrait-frame">
+      <div class="portrait-ring">
+        <img class="portrait-img" src="{{ site.cover_image }}" alt="Portrait of Prof. Yilin Mo" width="192" height="192">
+      </div>
+      <p class="portrait-caption">Prof. Yilin Mo &middot; Beijing 100084</p>
+    </div>
+
+    <div class="ledger-block">
+      <h2 class="ledger-heading">Metrics &amp; Quick Contact</h2>
+      <div class="ledger-metrics">
+        <div><span class="ledger-num" id="scholar-total-cites">{{ m.cited_by_count }}</span><span class="ledger-lbl">Citations</span></div>
+        <div><span class="ledger-num">{{ m.h_index }}</span><span class="ledger-lbl">h-index</span></div>
+        <div><span class="ledger-num">{{ m.i10_index }}</span><span class="ledger-lbl">i10-index</span></div>
+        <div><span class="ledger-num">{{ total_pubs }}</span><span class="ledger-lbl">Papers</span></div>
+      </div>
+      <dl class="ledger-contact">
+        <dt>Office</dt>
+        <dd>FIT Building 3-613, Beijing 100084</dd>
+        <dt>Email</dt>
+        <dd><a href="mailto:{{ site.author.email }}">{{ site.author.email }}</a></dd>
+        <dt>Phone</dt>
+        <dd>+8610 62792438</dd>
+      </dl>
+    </div>
+  </aside>
 </section>
 
-<section aria-labelledby="contact-heading">
-  <h2 id="contact-heading">Contact</h2>
-  <div class="contact-grid">
-    <div class="contact-item">
-      <span class="contact-label">Affiliation</span>
-      <span class="contact-value">
-        <a href="https://www.au.tsinghua.edu.cn/en/">Department of Automation</a><br>
-        <a href="https://www.tsinghua.edu.cn">Tsinghua University</a>
-      </span>
-    </div>
-    <div class="contact-item">
-      <span class="contact-label">Office</span>
-      <span class="contact-value">FIT Building 3-613<br>Beijing, China, 100084</span>
-    </div>
-    <div class="contact-item">
-      <span class="contact-label">Email</span>
-      <span class="contact-value"><a href="mailto:ylmo@tsinghua.edu.cn">ylmo@tsinghua.edu.cn</a></span>
-    </div>
-    <div class="contact-item">
-      <span class="contact-label">Telephone</span>
-      <span class="contact-value">+8610 62792438</span>
-    </div>
-  </div>
+<section class="swiss-grid" aria-label="Research areas and academic appointments">
+  <article class="swiss-col">
+    <p class="swiss-kicker">01 / Research Area</p>
+    <h2 class="swiss-title">Robotics &amp; Autonomous Systems</h2>
+    <p class="swiss-body">Legged locomotion and whole-body control, dexterous manipulation via diffusion policies and VLAs, GPU-accelerated trajectory optimization, and agile autonomous vehicles.</p>
+    <a class="swiss-link" href="/research.html#robotics">Explore Robotics &rarr;</a>
+  </article>
+
+  <article class="swiss-col">
+    <p class="swiss-kicker">02 / Research Area</p>
+    <h2 class="swiss-title">Security of Cyber-Physical Systems</h2>
+    <p class="swiss-body">System-theoretic approaches to attack detection, physical watermarking, resilient state estimation, and privacy in multi-agent systems.</p>
+    <a class="swiss-link" href="/research.html#cps-security">Explore CPS Security &rarr;</a>
+  </article>
+
+  <article class="swiss-col">
+    <p class="swiss-kicker">03 / Research Area</p>
+    <h2 class="swiss-title">Networked Control Systems</h2>
+    <p class="swiss-body">State estimation and control under packet loss and delay, offline sensor scheduling via convex optimization, and stochastic event-triggered sensing.</p>
+    <a class="swiss-link" href="/research.html#ncs">Explore Networked Control &rarr;</a>
+  </article>
+
+  <article class="swiss-col">
+    <p class="swiss-kicker">04 / Chronology</p>
+    <h2 class="swiss-title">Appointments &amp; Education</h2>
+    <ol class="chronology-list">
+      <li class="chronology-item">
+        <span class="chronology-year">2018&ndash;Now</span>
+        <span class="chronology-role"><strong>Tsinghua Univ.</strong>, Assoc. Prof.</span>
+      </li>
+      <li class="chronology-item">
+        <span class="chronology-year">2015&ndash;18</span>
+        <span class="chronology-role"><strong>NTU Singapore</strong>, Asst. Prof.</span>
+      </li>
+      <li class="chronology-item">
+        <span class="chronology-year">2013&ndash;15</span>
+        <span class="chronology-role"><strong>Caltech</strong>, Postdoc</span>
+      </li>
+      <li class="chronology-item">
+        <span class="chronology-year">2013</span>
+        <span class="chronology-role"><strong>Carnegie Mellon</strong>, Postdoc</span>
+      </li>
+      <li class="chronology-item">
+        <span class="chronology-year">2012</span>
+        <span class="chronology-role"><strong>Carnegie Mellon</strong>, Ph.D. ECE</span>
+      </li>
+      <li class="chronology-item">
+        <span class="chronology-year">2007</span>
+        <span class="chronology-role"><strong>Tsinghua Univ.</strong>, B.Eng. Automation</span>
+      </li>
+    </ol>
+  </article>
 </section>

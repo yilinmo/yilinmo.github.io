@@ -1,0 +1,52 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="/">
+      <span class="topbar-wordmark">{{ site.title }} <span class="topbar-wordmark-cn">莫一林</span></span>
+      <span class="topbar-dept">Tsinghua Univ. &middot; Automation</span>
+    </a>
+    <div class="topbar-right">
+      <nav class="topbar-nav" aria-label="Main navigation">
+        {% assign is_home = false %}
+        {% if page.url == '/' or page.url == '/index.html' %}
+          {% assign is_home = true %}
+        {% endif %}
+        <a class="topbar-nav-item{% if is_home %} active{% endif %}" href="/"{% if is_home %} aria-current="page"{% endif %}>Home</a>
+
+        {% for item in site.pages_list %}
+          {% assign is_active = false %}
+          {% if item.loc == '/publication.html' %}
+            {% if page.url == '/publication.html' or page.url contains '/papers/' %}
+              {% assign is_active = true %}
+            {% endif %}
+          {% elsif item.loc == '/notes/' %}
+            {% if page.url contains '/notes' or page.layout == 'post' %}
+              {% assign is_active = true %}
+            {% endif %}
+          {% else %}
+            {% if page.url == item.loc %}
+              {% assign is_active = true %}
+            {% endif %}
+          {% endif %}
+          <a class="topbar-nav-item{% if is_active %} active{% endif %}" href="{{ item.loc }}"{% if is_active %} aria-current="page"{% endif %}>{{ item.name }}</a>
+        {% endfor %}
+      </nav>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark theme" title="Toggle light / dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/>
+          <line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <span class="theme-toggle-label">Dark</span>
+      </button>
+    </div>
+  </div>
+</header>

@@ -36,22 +36,37 @@
     });
   }
 
+  function formatScholarMetrics() {
+    var el = document.getElementById('scholar-total-cites');
+    if (!el) return;
+    var n = parseInt((el.textContent || '').replace(/[^\d]/g, ''), 10);
+    if (!isNaN(n) && n >= 1000) {
+      el.textContent = n.toLocaleString('en-US');
+    }
+  }
+
   function initPublicationFilter() {
     var controls = document.getElementById('pub-controls');
     if (!controls) return;
 
     var searchInput = document.getElementById('pub-search');
-    var buttons = controls.querySelectorAll('.pub-filter-btn');
-    var sortButtons = controls.querySelectorAll('.pub-sort-btn');
-    var sections = document.querySelectorAll('.pub-section');
+    var clearBtn = document.getElementById('pub-search-clear');
+    var tabs = Array.prototype.slice.call(controls.querySelectorAll('.ribbon-tab'));
+    var sortButtons = Array.prototype.slice.call(controls.querySelectorAll('.ribbon-sort-btn'));
+    var sections = Array.prototype.slice.call(document.querySelectorAll('.bib-section'));
     var countEl = document.getElementById('pub-count');
     var emptyEl = document.getElementById('pub-empty');
     var activeCat = 'all';
     var activeSort = 'year';
 
+    function formatWorkCount(n) {
+      var padded = n < 10 ? '0' + n : String(n);
+      return padded + (n === 1 ? ' work' : ' works');
+    }
+
     function applySort() {
       sections.forEach(function (sec) {
-        var list = sec.querySelector('.pub-list');
+        var list = sec.querySelector('.bib-list');
         if (!list) return;
         var items = Array.prototype.slice.call(list.children);
         items.sort(function (a, b) {
@@ -73,12 +88,16 @@
 
     function applyFilter() {
       var query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      if (clearBtn) {
+        clearBtn.classList.toggle('visible', query.length > 0);
+      }
+
       var totalVisible = 0;
 
       sections.forEach(function (sec) {
         var cat = sec.getAttribute('data-category');
         var catMatch = activeCat === 'all' || cat === activeCat;
-        var items = sec.querySelectorAll('.pub-list > li');
+        var items = Array.prototype.slice.call(sec.querySelectorAll('.bib-list > li'));
         var secVisible = 0;
 
         items.forEach(function (li) {
@@ -88,13 +107,17 @@
           if (show) {
             secVisible += 1;
             totalVisible += 1;
+            var idxEl = li.querySelector('.bib-index');
+            if (idxEl) {
+              idxEl.textContent = '#' + (secVisible < 10 ? '0' + secVisible : String(secVisible));
+            }
           }
         });
 
         sec.hidden = !catMatch || secVisible === 0;
-        var secCount = sec.querySelector('.pub-section-count');
+        var secCount = sec.querySelector('.bib-section-count');
         if (secCount) {
-          secCount.textContent = String(secVisible);
+          secCount.textContent = formatWorkCount(secVisible);
         }
       });
 
@@ -106,10 +129,10 @@
       }
     }
 
-    buttons.forEach(function (btn) {
+    tabs.forEach(function (btn) {
       btn.addEventListener('click', function () {
         activeCat = btn.getAttribute('data-filter') || 'all';
-        buttons.forEach(function (b) {
+        tabs.forEach(function (b) {
           var isSel = b === btn;
           b.classList.toggle('active', isSel);
           b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
@@ -133,18 +156,44 @@
 
     if (searchInput) {
       searchInput.addEventListener('input', applyFilter);
+      searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (searchInput.value) {
+            searchInput.value = '';
+            applyFilter();
+          } else {
+            searchInput.blur();
+          }
+        }
+      });
     }
+
+    if (clearBtn && searchInput) {
+      clearBtn.addEventListener('click', function () {
+        searchInput.value = '';
+        searchInput.focus();
+        applyFilter();
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (
+        e.key === '/' &&
+        searchInput &&
+        document.activeElement !== searchInput &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey
+      ) {
+        var tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+        if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      }
+    });
 
     applyFilter();
-  }
-
-  function formatScholarMetrics() {
-    var el = document.getElementById('scholar-total-cites');
-    if (!el) return;
-    var n = parseInt((el.textContent || '').replace(/[^\d]/g, ''), 10);
-    if (!isNaN(n) && n >= 1000) {
-      el.textContent = n.toLocaleString('en-US');
-    }
   }
 
   function init() {

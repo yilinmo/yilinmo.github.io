@@ -11,19 +11,16 @@
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
 
-    <div class="site-shell">
-      {% include sidebar.html %}
+    {% include topbar.html %}
 
-      <main class="site-main" id="main-content">
-        <div class="content-inner{% if page.wide %} is-wide{% endif %}">
-          {{ content }}
-        </div>
-        <footer class="site-footer{% if page.wide %} is-wide{% endif %}">
-          <span>&copy; {{ site.time | date: '%Y' }} {{ site.author.name }}. Department of Automation, Tsinghua University.</span>
-          <a href="/atom.xml">RSS Feed</a>
-        </footer>
-      </main>
-    </div>
+    <main class="editorial-main{% if page.wide %} is-wide{% endif %}" id="main-content">
+      {{ content }}
+    </main>
+
+    <footer class="editorial-footer">
+      <span>&copy; {{ site.time | date: '%Y' }} {{ site.author.name }} &middot; Department of Automation, Tsinghua University.</span>
+      <a href="/atom.xml">RSS Feed</a>
+    </footer>
 
     <script defer src="{{ site.baseurl }}/public/script/site.js"></script>
     <script defer src="{{ site.baseurl }}/public/script/thmref.js"></script>
