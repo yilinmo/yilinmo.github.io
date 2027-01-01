@@ -15,10 +15,10 @@
       {% include sidebar.html %}
 
       <main class="site-main" id="main-content">
-        <div class="content-inner">
+        <div class="content-inner{% if page.wide %} is-wide{% endif %}">
           {{ content }}
         </div>
-        <footer class="site-footer">
+        <footer class="site-footer{% if page.wide %} is-wide{% endif %}">
           <span>&copy; {{ site.time | date: '%Y' }} {{ site.author.name }}. Department of Automation, Tsinghua University.</span>
           <a href="/atom.xml">RSS Feed</a>
         </footer>

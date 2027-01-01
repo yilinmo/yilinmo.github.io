@@ -2,6 +2,7 @@
 layout: page
 title: Publication
 description: Complete list of books, journal articles, conference papers, and preprints by Yilin Mo, with citation metrics, DOIs, PDFs, and arXiv links.
+wide: true
 ---
 
 {% assign m = site.data.scholar_metrics %}
@@ -45,16 +46,16 @@ description: Complete list of books, journal articles, conference papers, and pr
     {% endif %}
   {% endfor %}
   {% assign n_years = m.counts_by_year | size %}
-  {% assign chart_w = 420 %}
-  {% assign chart_h = 156 %}
+  {% assign chart_w = 500 %}
+  {% assign chart_h = 148 %}
   {% assign pad_left = 10 %}
   {% assign pad_right = 10 %}
-  {% assign pad_top = 24 %}
-  {% assign pad_bottom = 26 %}
+  {% assign pad_top = 22 %}
+  {% assign pad_bottom = 24 %}
   {% assign plot_w = chart_w | minus: pad_left | minus: pad_right %}
   {% assign plot_h = chart_h | minus: pad_top | minus: pad_bottom %}
   {% assign step_w = plot_w | divided_by: n_years %}
-  {% assign bar_w = step_w | minus: 6 %}
+  {% assign bar_w = step_w | minus: 8 %}
 
   <div class="scholar-chart-wrap">
     <div class="scholar-chart-title">Citations per Year</div>
@@ -62,21 +63,18 @@ description: Complete list of books, journal articles, conference papers, and pr
       <line x1="{{ pad_left }}" y1="{{ pad_top | plus: plot_h }}" x2="{{ chart_w | minus: pad_right }}" y2="{{ pad_top | plus: plot_h }}" stroke="var(--border-strong)" stroke-width="1"/>
       {% for row in m.counts_by_year %}
         {% assign idx = forloop.index0 %}
-        {% assign x = idx | times: step_w | plus: pad_left | plus: 3 %}
+        {% assign x = idx | times: step_w | plus: pad_left | plus: 4 %}
         {% assign h_num = row.cited_by_count | times: plot_h | divided_by: max_cite %}
         {% if h_num < 3 and row.cited_by_count > 0 %}{% assign h_num = 3 %}{% endif %}
         {% assign y = pad_top | plus: plot_h | minus: h_num %}
         {% assign cx = bar_w | divided_by: 2 | plus: x %}
-        {% assign mod_val = idx | modulo: 2 %}
         <g class="chart-bar-group">
           <title>{{ row.year }}: {{ row.cited_by_count }} citations ({{ row.works_count }} works)</title>
           <rect x="{{ x }}" y="{{ y }}" width="{{ bar_w }}" height="{{ h_num }}" rx="3" fill="var(--accent)" opacity="0.88"/>
           {% if row.cited_by_count == max_cite or forloop.last %}
             <text x="{{ cx }}" y="{{ y | minus: 5 }}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-main)">{{ row.cited_by_count }}</text>
           {% endif %}
-          {% if mod_val == 0 or forloop.last %}
-            <text x="{{ cx }}" y="{{ chart_h | minus: 8 }}" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">{{ row.year | slice: 2, 2 }}</text>
-          {% endif %}
+          <text x="{{ cx }}" y="{{ chart_h | minus: 7 }}" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">{{ row.year | slice: 2, 2 }}</text>
         </g>
       {% endfor %}
     </svg>
@@ -84,23 +82,23 @@ description: Complete list of books, journal articles, conference papers, and pr
 </section>
 
 <div class="pub-toolbar" id="pub-controls" aria-label="Filter and sort publications">
-  <div class="pub-toolbar-top">
-    <div class="pub-filter-group" role="group" aria-label="Publication categories">
-      <button type="button" class="pub-filter-btn active" data-filter="all" aria-pressed="true">All</button>
-      <button type="button" class="pub-filter-btn" data-filter="books" aria-pressed="false">Books</button>
-      <button type="button" class="pub-filter-btn" data-filter="journal" aria-pressed="false">Journal</button>
-      <button type="button" class="pub-filter-btn" data-filter="conference" aria-pressed="false">Conference</button>
-      <button type="button" class="pub-filter-btn" data-filter="preprint" aria-pressed="false">Preprints</button>
-    </div>
-    <div class="pub-toolbar-right">
-      <div class="pub-sort-group" role="group" aria-label="Sort publications">
-        <button type="button" class="pub-sort-btn active" data-sort="year" aria-pressed="true">Newest</button>
-        <button type="button" class="pub-sort-btn" data-sort="citations" aria-pressed="false">Most Cited</button>
-      </div>
-      <span class="pub-count" id="pub-count" aria-live="polite">{{ total_pubs }} publications</span>
-    </div>
+  <div class="pub-filter-group" role="group" aria-label="Publication categories">
+    <button type="button" class="pub-filter-btn active" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" class="pub-filter-btn" data-filter="books" aria-pressed="false">Books</button>
+    <button type="button" class="pub-filter-btn" data-filter="journal" aria-pressed="false">Journal</button>
+    <button type="button" class="pub-filter-btn" data-filter="conference" aria-pressed="false">Conference</button>
+    <button type="button" class="pub-filter-btn" data-filter="preprint" aria-pressed="false">Preprints</button>
   </div>
-  <input type="search" id="pub-search" class="pub-search-input" placeholder="Search by title, author, venue, year, or DOI (e.g., watermark, drift, 2026, Automatica)..." aria-label="Search publications">
+  <div class="pub-search-wrap">
+    <input type="search" id="pub-search" class="pub-search-input" placeholder="Search title, author, venue, year, or DOI..." aria-label="Search publications">
+  </div>
+  <div class="pub-toolbar-right">
+    <div class="pub-sort-group" role="group" aria-label="Sort publications">
+      <button type="button" class="pub-sort-btn active" data-sort="year" aria-pressed="true">Newest</button>
+      <button type="button" class="pub-sort-btn" data-sort="citations" aria-pressed="false">Most Cited</button>
+    </div>
+    <span class="pub-count" id="pub-count" aria-live="polite">{{ total_pubs }} publications</span>
+  </div>
 </div>
 
 <p class="pub-empty" id="pub-empty" hidden>No publications match your search query.</p>
@@ -128,47 +126,72 @@ description: Complete list of books, journal articles, conference papers, and pr
       {% assign target_url = p.arxiv_url %}
       {% assign target_ext = true %}
     {% endif %}
-    <li data-orig-index="{{ forloop.index0 }}" data-year="{{ p.year | default: 0 }}" data-citations="{{ p.citations | default: 0 }}">
-      <div class="pub-item-title">
-        {% if target_url != '' %}
-          <a href="{{ target_url }}"{% if target_ext %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ p.title }}</a>
-        {% else %}
-          {{ p.title }}
-        {% endif %}
-        {% if p.status and p.status != '' %}<span class="pub-status">{{ p.status }}</span>{% endif %}
+    {% assign has_links = false %}
+    {% if p.detail_url and p.detail_url != '' %}{% assign has_links = true %}{% endif %}
+    {% if p.pdf_url and p.pdf_url != '' %}{% assign has_links = true %}{% endif %}
+    {% if p.arxiv_pdf and p.arxiv_pdf != '' %}{% assign has_links = true %}{% endif %}
+    {% if p.doi_url and p.doi_url != '' %}{% assign has_links = true %}{% endif %}
+    {% if p.arxiv_url and p.arxiv_url != '' %}{% assign has_links = true %}{% endif %}
+    {% if p.slides_url and p.slides_url != '' %}{% assign has_links = true %}{% endif %}
+    {% if p.errata_url and p.errata_url != '' %}{% assign has_links = true %}{% endif %}
+    {% if p.code_url and p.code_url != '' %}{% assign has_links = true %}{% endif %}
+    <li class="pub-row" data-orig-index="{{ forloop.index0 }}" data-year="{{ p.year | default: 0 }}" data-citations="{{ p.citations | default: 0 }}">
+      <div class="pub-row-lead">
+        <span class="pub-num" aria-hidden="true"></span>
+        {% if p.year and p.year != 0 %}<span class="pub-year-pill">{{ p.year }}</span>{% endif %}
       </div>
-      <div class="pub-item-authors">{{ p.authors | replace: 'Yilin Mo', '<strong class="author-self">Yilin Mo</strong>' }}</div>
-      <div class="pub-item-meta">
-        <span class="pub-venue">{{ p.venue }}</span>{% if p.details and p.details != '' %}, {{ p.details }}{% endif %}
+      <div class="pub-row-main">
+        <div class="pub-item-title">
+          {% if target_url != '' %}
+            <a href="{{ target_url }}"{% if target_ext %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ p.title }}</a>
+          {% else %}
+            {{ p.title }}
+          {% endif %}
+          {% if p.status and p.status != '' %}<span class="pub-status">{{ p.status }}</span>{% endif %}
+        </div>
+        <div class="pub-item-authors">{{ p.authors | replace: 'Yilin Mo', '<strong class="author-self">Yilin Mo</strong>' }}</div>
+        <div class="pub-item-meta">
+          <span class="pub-venue">{{ p.venue }}</span>{% if p.details and p.details != '' %}, {{ p.details }}{% endif %}
+        </div>
       </div>
-      <div class="pub-item-links">
-        {% if p.detail_url and p.detail_url != '' %}
-          <a class="pub-chip chip-detail" href="{{ p.detail_url }}">Details</a>
-        {% endif %}
-        {% if p.pdf_url and p.pdf_url != '' %}
-          <a class="pub-chip chip-pdf" href="{{ p.pdf_url }}">PDF</a>
-        {% elsif p.arxiv_pdf and p.arxiv_pdf != '' %}
-          <a class="pub-chip chip-pdf" href="{{ p.arxiv_pdf }}" target="_blank" rel="noopener noreferrer">PDF</a>
-        {% endif %}
-        {% if p.doi_url and p.doi_url != '' %}
-          <a class="pub-chip chip-doi" href="{{ p.doi_url }}" target="_blank" rel="noopener noreferrer">DOI</a>
-        {% endif %}
-        {% if p.arxiv_url and p.arxiv_url != '' %}
-          <a class="pub-chip chip-arxiv" href="{{ p.arxiv_url }}" target="_blank" rel="noopener noreferrer">arXiv</a>
-        {% endif %}
-        {% if p.slides_url and p.slides_url != '' %}
-          <a class="pub-chip chip-extra" href="{{ p.slides_url }}">Slides</a>
-        {% endif %}
-        {% if p.errata_url and p.errata_url != '' %}
-          <a class="pub-chip chip-extra" href="{{ p.errata_url }}">Errata</a>
-        {% endif %}
-        {% if p.code_url and p.code_url != '' %}
-          <a class="pub-chip chip-code" href="{{ p.code_url }}">Code</a>
+    {% assign has_cites = false %}
+    {% if p.citations and p.citations > 0 %}{% assign has_cites = true %}{% endif %}
+    {% if has_links or has_cites %}
+      <div class="pub-row-actions">
+        {% if has_links %}
+        <div class="pub-item-links">
+          {% if p.detail_url and p.detail_url != '' %}
+            <a class="pub-chip chip-detail" href="{{ p.detail_url }}">Details</a>
+          {% endif %}
+          {% if p.pdf_url and p.pdf_url != '' %}
+            <a class="pub-chip chip-pdf" href="{{ p.pdf_url }}">PDF</a>
+          {% elsif p.arxiv_pdf and p.arxiv_pdf != '' %}
+            <a class="pub-chip chip-pdf" href="{{ p.arxiv_pdf }}" target="_blank" rel="noopener noreferrer">PDF</a>
+          {% endif %}
+          {% if p.doi_url and p.doi_url != '' %}
+            <a class="pub-chip chip-doi" href="{{ p.doi_url }}" target="_blank" rel="noopener noreferrer">DOI</a>
+          {% endif %}
+          {% if p.arxiv_url and p.arxiv_url != '' %}
+            <a class="pub-chip chip-arxiv" href="{{ p.arxiv_url }}" target="_blank" rel="noopener noreferrer">arXiv</a>
+          {% endif %}
+          {% if p.slides_url and p.slides_url != '' %}
+            <a class="pub-chip chip-extra" href="{{ p.slides_url }}">Slides</a>
+          {% endif %}
+          {% if p.errata_url and p.errata_url != '' %}
+            <a class="pub-chip chip-extra" href="{{ p.errata_url }}">Errata</a>
+          {% endif %}
+          {% if p.code_url and p.code_url != '' %}
+            <a class="pub-chip chip-code" href="{{ p.code_url }}">Code</a>
+          {% endif %}
+        </div>
         {% endif %}
         {% if p.citations and p.citations > 0 %}
+        <div class="pub-cite-wrap">
           <span class="pub-chip chip-cite" title="Citation count via Semantic Scholar">Cited by {{ p.citations }}</span>
+        </div>
         {% endif %}
       </div>
+      {% endif %}
     </li>
     {% endfor %}
   </ol>
