@@ -1,0 +1,89 @@
+{
+  "source": "OpenAlex",
+  "openalex_id": "A5018443722",
+  "orcid": "0000-0001-7937-6737",
+  "scholar_url": "https://scholar.google.com/citations?user=UcpEexUAAAAJ",
+  "works_count": 161,
+  "cited_by_count": 10330,
+  "h_index": 39,
+  "i10_index": 86,
+  "two_yr_mean_citedness": 2.65,
+  "counts_by_year": [
+    {
+      "year": 2012,
+      "cited_by_count": 125,
+      "works_count": 6
+    },
+    {
+      "year": 2013,
+      "cited_by_count": 198,
+      "works_count": 9
+    },
+    {
+      "year": 2014,
+      "cited_by_count": 272,
+      "works_count": 7
+    },
+    {
+      "year": 2015,
+      "cited_by_count": 378,
+      "works_count": 11
+    },
+    {
+      "year": 2016,
+      "cited_by_count": 510,
+      "works_count": 11
+    },
+    {
+      "year": 2017,
+      "cited_by_count": 764,
+      "works_count": 6
+    },
+    {
+      "year": 2018,
+      "cited_by_count": 844,
+      "works_count": 7
+    },
+    {
+      "year": 2019,
+      "cited_by_count": 940,
+      "works_count": 10
+    },
+    {
+      "year": 2020,
+      "cited_by_count": 989,
+      "works_count": 11
+    },
+    {
+      "year": 2021,
+      "cited_by_count": 874,
+      "works_count": 8
+    },
+    {
+      "year": 2022,
+      "cited_by_count": 881,
+      "works_count": 14
+    },
+    {
+      "year": 2023,
+      "cited_by_count": 927,
+      "works_count": 10
+    },
+    {
+      "year": 2024,
+      "cited_by_count": 822,
+      "works_count": 7
+    },
+    {
+      "year": 2025,
+      "cited_by_count": 855,
+      "works_count": 12
+    },
+    {
+      "year": 2026,
+      "cited_by_count": 862,
+      "works_count": 9
+    }
+  ],
+  "updated_at": "2027-01-01"
+}

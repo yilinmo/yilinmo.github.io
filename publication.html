@@ -1,123 +1,177 @@
 ---
 layout: page
 title: Publication
-description: Books, journal articles, and selected conference papers by Yilin Mo.
+description: Complete list of books, journal articles, conference papers, and preprints by Yilin Mo, with citation metrics, DOIs, PDFs, and arXiv links.
 ---
 
-<div class="pub-links">
-  <a class="btn-pill" href="https://scholar.google.com/citations?user=UcpEexUAAAAJ" target="_blank" rel="noopener noreferrer">Google Scholar</a>
-  <a class="btn-pill" href="https://www.researchgate.net/profile/Yilin-Mo" target="_blank" rel="noopener noreferrer">ResearchGate</a>
-</div>
+{% assign m = site.data.scholar_metrics %}
+{% assign pubs = site.data.publications %}
+{% assign total_pubs = pubs.counts.books | plus: pubs.counts.journals | plus: pubs.counts.conferences | plus: pubs.counts.preprints %}
 
-<div class="pub-toolbar" id="pub-controls" aria-label="Filter publications">
+<section class="scholar-card" aria-label="Citation metrics and academic profiles">
+  <div class="scholar-summary">
+    <p class="scholar-eyebrow">Citation Metrics &middot; {{ m.source }} (Synced {{ m.updated_at }})</p>
+    <div class="scholar-metrics-grid">
+      <div class="scholar-kpi">
+        <span class="scholar-kpi-num" id="scholar-total-cites">{{ m.cited_by_count }}</span>
+        <span class="scholar-kpi-label">Citations</span>
+      </div>
+      <div class="scholar-kpi">
+        <span class="scholar-kpi-num">{{ m.h_index }}</span>
+        <span class="scholar-kpi-label">h-index</span>
+      </div>
+      <div class="scholar-kpi">
+        <span class="scholar-kpi-num">{{ m.i10_index }}</span>
+        <span class="scholar-kpi-label">i10-index</span>
+      </div>
+      <div class="scholar-kpi">
+        <span class="scholar-kpi-num">{{ total_pubs }}</span>
+        <span class="scholar-kpi-label">Papers</span>
+      </div>
+    </div>
+    <div class="scholar-profiles">
+      <a class="btn-pill primary" href="{{ m.scholar_url }}" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+      <a class="btn-pill" href="https://orcid.org/{{ m.orcid }}" target="_blank" rel="noopener noreferrer">ORCID</a>
+      <a class="btn-pill" href="https://www.researchgate.net/profile/Yilin-Mo" target="_blank" rel="noopener noreferrer">ResearchGate</a>
+      <a class="btn-pill" href="https://www.semanticscholar.org/author/Yi-Lin-Mo/1760677" target="_blank" rel="noopener noreferrer">Semantic Scholar</a>
+    </div>
+    <p class="scholar-note">Static snapshot synced from OpenAlex / ORCID / Crossref / arXiv (zero external embeds, fast direct loading worldwide). Visit Google Scholar for live figures.</p>
+  </div>
+
+  {% assign max_cite = 1 %}
+  {% for row in m.counts_by_year %}
+    {% if row.cited_by_count > max_cite %}
+      {% assign max_cite = row.cited_by_count %}
+    {% endif %}
+  {% endfor %}
+  {% assign n_years = m.counts_by_year | size %}
+  {% assign chart_w = 420 %}
+  {% assign chart_h = 156 %}
+  {% assign pad_left = 10 %}
+  {% assign pad_right = 10 %}
+  {% assign pad_top = 24 %}
+  {% assign pad_bottom = 26 %}
+  {% assign plot_w = chart_w | minus: pad_left | minus: pad_right %}
+  {% assign plot_h = chart_h | minus: pad_top | minus: pad_bottom %}
+  {% assign step_w = plot_w | divided_by: n_years %}
+  {% assign bar_w = step_w | minus: 6 %}
+
+  <div class="scholar-chart-wrap">
+    <div class="scholar-chart-title">Citations per Year</div>
+    <svg class="scholar-chart" viewBox="0 0 {{ chart_w }} {{ chart_h }}" role="img" aria-label="Annual citations bar chart">
+      <line x1="{{ pad_left }}" y1="{{ pad_top | plus: plot_h }}" x2="{{ chart_w | minus: pad_right }}" y2="{{ pad_top | plus: plot_h }}" stroke="var(--border-strong)" stroke-width="1"/>
+      {% for row in m.counts_by_year %}
+        {% assign idx = forloop.index0 %}
+        {% assign x = idx | times: step_w | plus: pad_left | plus: 3 %}
+        {% assign h_num = row.cited_by_count | times: plot_h | divided_by: max_cite %}
+        {% if h_num < 3 and row.cited_by_count > 0 %}{% assign h_num = 3 %}{% endif %}
+        {% assign y = pad_top | plus: plot_h | minus: h_num %}
+        {% assign cx = bar_w | divided_by: 2 | plus: x %}
+        {% assign mod_val = idx | modulo: 2 %}
+        <g class="chart-bar-group">
+          <title>{{ row.year }}: {{ row.cited_by_count }} citations ({{ row.works_count }} works)</title>
+          <rect x="{{ x }}" y="{{ y }}" width="{{ bar_w }}" height="{{ h_num }}" rx="3" fill="var(--accent)" opacity="0.88"/>
+          {% if row.cited_by_count == max_cite or forloop.last %}
+            <text x="{{ cx }}" y="{{ y | minus: 5 }}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-main)">{{ row.cited_by_count }}</text>
+          {% endif %}
+          {% if mod_val == 0 or forloop.last %}
+            <text x="{{ cx }}" y="{{ chart_h | minus: 8 }}" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">{{ row.year | slice: 2, 2 }}</text>
+          {% endif %}
+        </g>
+      {% endfor %}
+    </svg>
+  </div>
+</section>
+
+<div class="pub-toolbar" id="pub-controls" aria-label="Filter and sort publications">
   <div class="pub-toolbar-top">
     <div class="pub-filter-group" role="group" aria-label="Publication categories">
       <button type="button" class="pub-filter-btn active" data-filter="all" aria-pressed="true">All</button>
       <button type="button" class="pub-filter-btn" data-filter="books" aria-pressed="false">Books</button>
-      <button type="button" class="pub-filter-btn" data-filter="journal" aria-pressed="false">Journal Papers</button>
-      <button type="button" class="pub-filter-btn" data-filter="conference" aria-pressed="false">Conference Papers</button>
+      <button type="button" class="pub-filter-btn" data-filter="journal" aria-pressed="false">Journal</button>
+      <button type="button" class="pub-filter-btn" data-filter="conference" aria-pressed="false">Conference</button>
+      <button type="button" class="pub-filter-btn" data-filter="preprint" aria-pressed="false">Preprints</button>
     </div>
-    <span class="pub-count" id="pub-count" aria-live="polite">80 publications</span>
+    <div class="pub-toolbar-right">
+      <div class="pub-sort-group" role="group" aria-label="Sort publications">
+        <button type="button" class="pub-sort-btn active" data-sort="year" aria-pressed="true">Newest</button>
+        <button type="button" class="pub-sort-btn" data-sort="citations" aria-pressed="false">Most Cited</button>
+      </div>
+      <span class="pub-count" id="pub-count" aria-live="polite">{{ total_pubs }} publications</span>
+    </div>
   </div>
-  <input type="search" id="pub-search" class="pub-search-input" placeholder="Search by title, author, venue, or year (e.g., watermark, 2021, Automatica)..." aria-label="Search publications">
+  <input type="search" id="pub-search" class="pub-search-input" placeholder="Search by title, author, venue, year, or DOI (e.g., watermark, drift, 2026, Automatica)..." aria-label="Search publications">
 </div>
 
 <p class="pub-empty" id="pub-empty" hidden>No publications match your search query.</p>
 
-<section class="pub-section" data-category="books">
-  <h2>Books <span class="pub-section-count">1</span></h2>
+{% assign sections = "books:Books:books,journals:Journal Papers:journal,conferences:Selected Conference Papers:conference,preprints:Preprints (arXiv):preprint" | split: "," %}
+{% for sec_def in sections %}
+  {% assign parts = sec_def | split: ":" %}
+  {% assign data_key = parts[0] %}
+  {% assign heading = parts[1] %}
+  {% assign cat_attr = parts[2] %}
+  {% assign items = pubs[data_key] %}
+  {% if items and items.size > 0 %}
+<section class="pub-section" data-category="{{ cat_attr }}">
+  <h2>{{ heading }} <span class="pub-section-count">{{ items.size }}</span></h2>
   <ol class="pub-list">
-    <li>Sean Weerakkody, Omur Ozel, Yilin Mo and Bruno Sinopoli (2019), <i><a href="https://doi.org/10.1561/2600000018">Resilient Control in Cyber-Physical Systems: Countering Uncertainty, Constraints, and Adversarial Behavior</a></i>, <b>Foundations and Trends in Systems and Control</b>.</li>
+    {% for p in items %}
+    {% assign target_url = '' %}
+    {% assign target_ext = false %}
+    {% if p.detail_url and p.detail_url != '' %}
+      {% assign target_url = p.detail_url %}
+    {% elsif p.doi_url and p.doi_url != '' %}
+      {% assign target_url = p.doi_url %}
+      {% assign target_ext = true %}
+    {% elsif p.arxiv_url and p.arxiv_url != '' %}
+      {% assign target_url = p.arxiv_url %}
+      {% assign target_ext = true %}
+    {% endif %}
+    <li data-orig-index="{{ forloop.index0 }}" data-year="{{ p.year | default: 0 }}" data-citations="{{ p.citations | default: 0 }}">
+      <div class="pub-item-title">
+        {% if target_url != '' %}
+          <a href="{{ target_url }}"{% if target_ext %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ p.title }}</a>
+        {% else %}
+          {{ p.title }}
+        {% endif %}
+        {% if p.status and p.status != '' %}<span class="pub-status">{{ p.status }}</span>{% endif %}
+      </div>
+      <div class="pub-item-authors">{{ p.authors | replace: 'Yilin Mo', '<strong class="author-self">Yilin Mo</strong>' }}</div>
+      <div class="pub-item-meta">
+        <span class="pub-venue">{{ p.venue }}</span>{% if p.details and p.details != '' %}, {{ p.details }}{% endif %}
+      </div>
+      <div class="pub-item-links">
+        {% if p.detail_url and p.detail_url != '' %}
+          <a class="pub-chip chip-detail" href="{{ p.detail_url }}">Details</a>
+        {% endif %}
+        {% if p.pdf_url and p.pdf_url != '' %}
+          <a class="pub-chip chip-pdf" href="{{ p.pdf_url }}">PDF</a>
+        {% elsif p.arxiv_pdf and p.arxiv_pdf != '' %}
+          <a class="pub-chip chip-pdf" href="{{ p.arxiv_pdf }}" target="_blank" rel="noopener noreferrer">PDF</a>
+        {% endif %}
+        {% if p.doi_url and p.doi_url != '' %}
+          <a class="pub-chip chip-doi" href="{{ p.doi_url }}" target="_blank" rel="noopener noreferrer">DOI</a>
+        {% endif %}
+        {% if p.arxiv_url and p.arxiv_url != '' %}
+          <a class="pub-chip chip-arxiv" href="{{ p.arxiv_url }}" target="_blank" rel="noopener noreferrer">arXiv</a>
+        {% endif %}
+        {% if p.slides_url and p.slides_url != '' %}
+          <a class="pub-chip chip-extra" href="{{ p.slides_url }}">Slides</a>
+        {% endif %}
+        {% if p.errata_url and p.errata_url != '' %}
+          <a class="pub-chip chip-extra" href="{{ p.errata_url }}">Errata</a>
+        {% endif %}
+        {% if p.code_url and p.code_url != '' %}
+          <a class="pub-chip chip-code" href="{{ p.code_url }}">Code</a>
+        {% endif %}
+        {% if p.citations and p.citations > 0 %}
+          <span class="pub-chip chip-cite" title="Citation count via Semantic Scholar">Cited by {{ p.citations }}</span>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
   </ol>
 </section>
-
-<section class="pub-section" data-category="journal">
-  <h2>Journal Papers <span class="pub-section-count">40</span></h2>
-  <ol class="pub-list">
-    <li>Zishuo Li and Yilin Mo, <i>Efficient secure state estimation against sparse integrity attack for regular linear system</i>, <b>International Journal of Robust and Nonlinear Control</b><span class="pub-status">Early Access</span></li>
-    <li>Jiaqi Yan, Xiuxian Li, Yilin Mo and Changyun Wen, <i>Resilient multi-dimensional consensus in adversarial environment</i>, <b>Automatica</b><span class="pub-status">Early Access</span></li>
-    <li>Jiaqi Yan, Xu Yang and Yilin Mo, <i>A Distributed Implementation of Steady-State Kalman Filter</i>, <b>IEEE Transactions on Automatic Control</b><span class="pub-status">Early Access</span></li>
-    <li>Lingying Huang, Junfeng Wu, Yilin Mo and Ling Shi, <i>Joint Sensor and Actuator Placement for Infinite-Horizon LQG Control</i>, <b>IEEE Transactions on Automatic Control</b>, Jan 2022, Volume 67, Issue 1, Pages 398-405</li>
-    <li>Lingying Huang, Jiazheng Wang, Enoch Kung, Yilin Mo, Junfeng Wu and Ling Shi, <i>Stochastic Event-Based Sensor Schedules for Remote State Estimation in Cognitive Radio Sensor Networks</i>, <b>IEEE Transactions on Automatic Control</b>, May 2021, Volume 66, Issue 5, Pages 2407-2414</li>
-    <li>Xinghua Liu, Yilin Mo and Emanuele Garone, <i><a href="/papers/localkalman.html">Local Decomposition of Kalman Filters and Its Application for Secure State Estimation</a></i>, <b>IEEE Transactions on Automatic Control</b>, Oct 2021, Volume 66, Issue 10, Pages 5037-5044</li>
-    <li>ZiShuo Li, Yilin Mo and Fei Hao, <i>Distributed Sequential Hypothesis Testing With Byzantine Sensors</i>, <b>IEEE Transactions on Signal Processing</b>, 2021, Volume 69, Pages 3044-3058</li>
-    <li>Tianju Sui, Yilin Mo, Damian Marelli, XiMing Sun and Minyue Fu, <i>The Vulnerability of Cyber-Physical System under Stealthy Attacks</i>, <b>IEEE Transactions on Automatic Control</b>, Feb 2021, Volume 66, Issue 2, Pages 637-650</li>
-    <li>Liang Xu, Yilin Mo and Lihua Xie, <i>Remote State Estimation with Stochastic Event-triggered Sensor Schedule and Packet Drops</i>, <b>IEEE Transactions on Automatic Control</b>, Nov 2020, Volume 65, Issue 11, Pages 4981-4988</li>
-    <li>Xiaoqiang Ren, Yilin Mo, Jie Chen and Karl H. Johansson, <i>Secure State Estimation With Byzantine Sensors: A Probabilistic Approach</i>, <b>IEEE Transactions on Automatic Control</b>, Sep 2020, Volume 65, Issue 9, Pages 3742-3757</li>
-    <li>Hanxiao Liu, Yilin Mo, Jiaqi Yan, Lihua Xie and Karl H. Johansson, <i><a href="/papers/onlinewatermarking.html">An Online Approach to Physical Watermark Design</a></i>, <b>IEEE Transactions on Automatic Control</b>, Sep 2020, Volume 65, Issue 9, Pages 3895-3902</li>
-    <li>Ye Yuan and Yilin Mo, <i>Security for Cyber-Physical Systems: Secure Control Against Known-Plaintext Attack</i>, <b>Science China: Technological Sciences</b>, Sep 2020, Volume 63, Issue 9, Pages 1637-1646</li>
-    <li>Jiazheng Wang, Xiaoqiang Ren, Yilin Mo and Ling Shi, <i>Whittle's Index Policy for Dynamic Multi-channel Allocation for Remote State Estimation</i>, <b>IEEE Transactions on Automatic Control</b>, Feb 2020, Volume 65, Issue 2, Pages 591-603</li>
-    <li>Yuqing Ni, Ziyang Guo, Yilin Mo and Ling Shi, <i>On the Performance Analysis of Reset Attack in Cyber-Physical Systems</i>, <b>IEEE Transactions on Automatic Control</b>, Jan 2020, Volume 65, Issue 1, Pages 419-425</li>
-    <li>Liang Xu, Yilin Mo and Lihua Xie, <i>Distributed Consensus over Markovian Packet Loss Channels</i>, <b>IEEE Transactions on Automatic Control</b>, Jan 2020, Volume 65, Issue 1, Pages 279-286</li>
-    <li>Duo Han, Yilin Mo and Lihua Xie, <i><a href="/papers/automatica-16-secureest.html">Convex Optimization Based State Estimation against Sparse Integrity Attacks</a></i>, <b>IEEE Transactions on Automatic Control</b>, June 2019, Volume 64, Issue 6, Pages 2383-2395</li>
-    <li>Yorie Nakahira and Yilin Mo, <i>Attack-Resilient H2, H-infinity, and L1 State Estimator</i>, <b>IEEE Transactions on Automatic Control</b>, Dec 2018, Volume 63, Issue 12, Pages 4353-4360</li>
-    <li>Xiaoqiang Ren and Yilin Mo, <i>Secure Detection: Performance Metric and Sensor Deployment Strategy</i>, <b>IEEE Transactions on Signal Processing</b>, Sep 2018, Volume 66, Issue 17, Pages 4450-4460</li>
-    <li>Xiaoqiang Ren, Jiaqi Yan and Yilin Mo, <i><a href="/papers/tsp-17-detection.html">Binary Hypothesis Testing with Byzantine Sensors: Fundamental Trade-off Between Security and Efficiency</a></i>, <b>IEEE Transactions on Signal Processing</b>, Mar 2018, Volume 66, Issue 6, Pages 1454-1468</li>
-    <li>Duo Han, Junfeng Wu, Yilin Mo and Lihua Xie, <i>On Stochastic Sensor Network Scheduling for Multiple Processes</i>, <b>IEEE Transactions on Automatic Control</b>, Dec 2017, Volume 62, Issue 12, Pages 6633-6640</li>
-    <li>Liang Xu, Yilin Mo and Lihua Xie, <i>Mean Square Stabilization of Linear Discrete-time Systems over Power Constrained Fading Channels</i>, <b>IEEE Transactions on Automatic Control</b>, Dec 2017, Volume 62, Issue 12, Pages 6505-6512</li>
-    <li>Yilin Mo and Richard M. Murray, <i><a href="/papers/tac-15-privacy.html">Privacy Preserving Average Consensus</a></i>, <b>IEEE Transactions on Automatic Control</b>, Feb 2017, Volume 62, Issue 2, Pages 753-765</li>
-    <li>Sean Weerakkody, Yilin Mo, Bruno Sinopoli, Duo Han, Ling Shi, <i>Multi-Sensor Scheduling for State Estimation with Event-Based Stochastic Triggers</i>, <b>IEEE Transactions on Automatic Control</b>, Sep 2016, Volume 61, Issue 9, Pages 2695-2701</li>
-    <li>Yilin Mo and Bruno Sinopoli, <i><a href="/papers/tac-12-integrity.html">On the Performance Degradation of Cyber-Physical Systems under Stealthy Integrity Attacks</a></i>, <b>IEEE Transactions on Automatic Control</b>, Sep 2016, Volume 61, Issue 9, Pages 2618-2624</li>
-    <li>Duo Han, Yilin Mo, Junfeng Wu and Ling Shi, <i>An Opportunistic Sensor Scheduling Solution to Remote State Estimation Over Multiple Channels</i>, <b>IEEE Transactions on Signal Processing</b>, Sep 2016, Volume 64, Issue 18, Pages 4905-4917</li>
-    <li>Duo Han, Yilin Mo, Junfeng Wu, Sean Weerakkody, Bruno Sinopoli and Ling Shi, <i><a href="/papers/tac-13-event.html">Stochastic Event-triggered Sensor Schedule for Remote State Estimation</a></i>, <b>IEEE Transactions on Automatic Control</b>, Oct 2015, Volume 60, Issue 10, Pages 2661-2675</li>
-    <li>Yilin Mo and Bruno Sinopoli, <i><a href="/papers/tac-15-est.html">Secure Estimation in the Presence of Integrity Attacks</a></i>, <b>IEEE Transactions on Automatic Control</b>, Apr 2015, Volume 60, Issue 4, Pages 1145-1151</li>
-    <li>Yilin Mo, Sean Weerakkody and Bruno Sinopoli, <i><a href="/papers/cms-15-replay.html">Physical Authentication of Control Systems: Designing Watermarked Control Inputs to Detect Counterfeit Sensor Outputs</a></i>, <b>IEEE Control Systems Magazine</b>, Feb 2015, Volume 35, Issue 1, Pages 93-109</li>
-    <li>Yilin Mo, Rohan Chabukswar and Bruno Sinopoli, <i><a href="/papers/tcst-14-replay.html">Detecting Integrity Attacks on SCADA Systems</a></i>, <b>IEEE Transactions on Control System Technology</b>, Jul 2014, Volume 22, Issue 4, Pages 1396-1407</li>
-    <li>Kyriakos Vamvoudakis, Jo&atilde;o Hespanha, Yilin Mo and Bruno Sinopoli, <i><a href="/papers/tac-14-detection.html">Detection in Adversarial Environments</a></i>, <b>IEEE Transactions on Automatic Control, Special Issue on Control of Cyber-Physical Systems</b>, Dec 2014, Volume 59, Issue 12, Special Issue S1, Pages 3209-3223</li>
-    <li>Yilin Mo, Emanuele Garone and Bruno Sinopoli, <i><a href="/papers/scl-14-optschedule.html">On Infinite-Horizon Sensor Scheduling</a></i>, <b>Systems &amp; Control Letters</b>, May 2014, Volume 67, Pages 65-70</li>
-    <li>Yilin Mo, Jo&atilde;o Hespanha and Bruno Sinopoli, <i><a href="/papers/tsp-14-detection.html">Resilient Detection in the Presence of Integrity Attacks</a></i>, <b>IEEE Transactions on Signal Processing</b>, Jan 2014, Volume 62, Issue 1, Pages 31-43</li>
-    <li>Qing-Shan Jia, Ling Shi, Yilin Mo and Bruno Sinopoli, <i><a href="/papers/tac-12-wsn.html">On Optimal Partial Broadcasting of Wireless Sensor Networks for Kalman Filtering</a></i>, <b>IEEE Transactions on Automatic Control</b>, Mar 2012, Volume 57, Issue 3, Pages 715-721</li>
-    <li>Yilin Mo and Bruno Sinopoli, <i><a href="/papers/tac12.html">Kalman Filtering with Intermittent Observations: Tail Distribution and Critical Value</a></i>, <b>IEEE Transactions on Automatic Control</b>, Mar 2012, Volume 57, Issue 3, Pages 677-689</li>
-    <li>Yilin Mo, Tiffany Hyun-Jin Kim, Kenneth Brancik, Dona Dickinson, Heejo Lee, Adrian Perrig and Bruno Sinopoli, <i><a href="/papers/proc-ieee-12-smartgrid.html">Cyber-Physical Security of a Smart Grid Infrastructure</a></i>, <b>Proceedings of the IEEE, Special Issue on Cyber-Physical Systems</b>, Jan 2012, Volume 100, Issue 1, Pages 195-209</li>
-    <li>Le Xie, Yilin Mo and Bruno Sinopoli, <i><a href="/papers/tsg-11-integrity.html">Integrity Data Attacks in Power Market Operations</a></i>, <b>IEEE Transactions on Smart Grid</b>, Dec 2011, Volume 2, Issue 4, Pages 659-666</li>
-    <li>Wei Wang, Yilin Mo, John A. Ozolek, Gustavo K. Rohde, <i><a href="/papers/prl-11-fisherdiscriminant.html">Penalized Fisher Discriminant Analysis and Its Application to Image-based Morphometry</a></i>, <b>Pattern Recognition Letters</b>, Nov 2011, Volume 32, Issue 15, Pages 2128-2135</li>
-    <li>Yilin Mo, Emanuele Garone, Alessandro Casavola and Bruno Sinopoli, <i><a href="/papers/tac-11-scheduling.html">Stochastic Sensor Scheduling for Energy Constrained Estimation in Multi-Hop Wireless Sensor Networks</a></i>, <b>IEEE Transactions on Automatic Control</b>, Oct 2011, Volume 56, Issue 10, Pages 2489-2495</li>
-    <li>Yilin Mo, Roberto Ambrosino and Bruno Sinopoli, <i><a href="/papers/automatica-11-scheduling.html">Sensor Selection Strategies for State Estimation in Energy Constrained Wireless Sensor Networks</a></i>, <b>Automatica</b>, July 2011, Volume 47, Issue 7, Pages 1330-1338</li>
-    <li>Ling Shi, Qing-Shan Jia, Yilin Mo and Bruno Sinopoli, <i><a href="/papers/automatica-11-delay.html">Sensor Scheduling over a Packet-Delaying Network</a></i>, <b>Automatica</b>, May 2011, Volume 47, Issue 5, Pages 1089-1092</li>
-  </ol>
-</section>
-
-<section class="pub-section" data-category="conference">
-  <h2>Selected Conference Papers <span class="pub-section-count">39</span></h2>
-  <ol class="pub-list">
-    <li>ZiShuo Li, Yilin Mo and Fei Hao, <i><a href="/papers/cdc19.html">Game Theoretical Approach to Sequential Hypothesis Test with Byzantine Sensors</a></i>, <b>IEEE Conference on Decision and Control</b>, Nice, France, Dec 11-13, 2019</li>
-    <li>Hanxiao Liu, Jiaqi Yan, Yilin Mo and Karl H. Johansson, <i>An On-line Design of Physical Watermarks</i>, <b>IEEE Conference on Decision and Control</b>, Miami, United States, Dec 17-19, 2018</li>
-    <li>Jiaqi Yan, Xiaoqiang Ren and Yilin Mo, <i><a href="/papers/cdc17-1.html">Sequential Detection in Adversarial Environment</a></i>, <b>IEEE Conference on Decision and Control</b>, Melbourne, Australia, Dec 12-15, 2017</li>
-    <li>Xinghua Liu, Yilin Mo and Emanuele Garone, <i>Secure Dynamic State Estimation by Decomposing Kalman Filter</i>, <b>IFAC World Congress</b>, Toulouse, France, Jul 9-14, 2017</li>
-    <li>Yilin Mo and Emanuele Garone, <i><a href="/papers/cdc16-1.html">Secure Dynamic State Estimation via Local Estimators</a></i>, <b>IEEE Conference on Decision and Control</b>, Las Vegas, USA, Dec 12-14, 2016</li>
-    <li>Duo Han, Yilin Mo and Lihua Xie, <i><a href="/papers/acc16-1.html">Convex Optimization Based State Estimation against Sparse Integrity Attacks</a></i>, <b>Chinese Control Conference</b>, Chengdu, China, Jul 27-29, 2016</li>
-    <li>Liang Xu, Yilin Mo and Lihua Xie, <i>Mean Square Stabilization of Vector LTI Systems over Power Constrained Lossy Channels</i>, <b>American Control Conference</b>, Boston, USA, Jul 6-8, 2016</li>
-    <li>Ye Yuan and Yilin Mo, <i><a href="/papers/cdc15-1.html">Security in Cyber-Physical Systems: Controller Design Against Known-Plaintext Attack</a></i>, <b>IEEE Conference on Decision and Control</b>, Osaka, Dec 15-18, 2015</li>
-    <li>Yorie Nakahira and Yilin Mo, <i><a href="/papers/cdc15-2.html">Dynamic State Estimation in the Presence of Compromised Sensory Data</a></i>, <b>IEEE Conference on Decision and Control</b>, Osaka, Dec 15-18, 2015</li>
-    <li>Robert Mattila, Yilin Mo and Richard M. Murray, <i>An Iterative Abstraction Algorithm for Reactive Correct-by-Construction Controller Synthesis</i>, <b>IEEE Conference on Decision and Control</b>, Osaka, Dec 15-18, 2015</li>
-    <li>Xiaoming Duan, Jianping He, Peng Cheng, Yilin Mo and Jiming Chen, <i>Privacy Preserving Maximum Consensus</i>, <b>IEEE Conference on Decision and Control</b>, Osaka, Dec 15-18, 2015</li>
-    <li>Yilin Mo and Richard M. Murray, <i><a href="/papers/ccc15.html">Multi-dimensional state estimation in adversarial environment</a></i>, <b>Chinese Control Conference</b>, Hangzhou, China, Jul 28-30, 2015</li>
-    <li>Yilin Mo and Richard M. Murray, <i>Privacy Preserving Average Consensus</i>, <b>IEEE Conference on Decision and Control</b>, Los Angeles, Dec 15-17, 2014</li>
-    <li>Sean Weerakkody, Yilin Mo and Bruno Sinopoli, <i>Detecting Integrity Attacks on Control Systems Using Robust Physical Watermarking</i>, <b>IEEE Conference on Decision and Control</b>, Los Angeles, Dec 15-17, 2014</li>
-    <li>Xiaoqiang Ren, Yilin Mo and Ling Shi, <i>Optimal DoS Attack on Bayesian Quickest Change Detection</i>, <b>IEEE Conference on Decision and Control</b>, Los Angeles, Dec 15-17, 2014</li>
-    <li>Sean Weerakkody, Yilin Mo, Bruno Sinopoli, Duo Han and Ling Shi, <i>Multi-Sensor Scheduling for State Estimation with Event-Based, Stochastic Triggers</i>, <b>4th IFAC Workshop on Distributed Estimation and Control in Networked Systems</b>, Koblenz, Germany, Sep 25-26, 2013</li>
-    <li>Rohan Chabukswar, Yilin Mo and Bruno Sinopoli, <i>Secure Detection Using Binary Sensors</i>, <b>4th IFAC Workshop on Distributed Estimation and Control in Networked Systems</b>, Koblenz, Germany, Sep 25-26, 2013</li>
-    <li>Xiaofei Liu, Sergio Pequito, Soummya Kar, Yilin Mo, Bruno Sinopoli and A. Pedro Aguiar, <i>Minimum Robust Sensor Placement for Large Scale Linear Time-Invariant Systems: A Structured Systems Approach</i>, <b>4th IFAC Workshop on Distributed Estimation and Control in Networked Systems</b>, Koblenz, Germany, Sep 25-26, 2013</li>
-    <li>Duo Han, Yilin Mo, Junfeng Wu, Bruno Sinopoli and Ling Shi, <i>Stochastic Event-triggered Sensor Scheduling for Remote State Estimation</i>, <b>IEEE Conference on Decision and Control</b>, Florence, Italy, Dec 10-13, 2013</li>
-    <li>Yilin Mo and Bruno Sinopoli, <i>Robust Estimation in the Presence of Integrity Attacks</i>, <b>IEEE Conference on Decision and Control</b>, Florence, Italy, Dec 10-13, 2013</li>
-    <li>Yilin Mo and Emanuele Garone and Bruno Sinopoli, <i>LQG control with Markovian Packet Loss</i>, <b>European Control Conference</b>, Zurich, Switzerland, Jul 17-19, 2013</li>
-    <li>Yilin Mo, Emanuele Garone, Ling Shi and Bruno Sinopoli, <i>Infinite-Horizon Sensor Scheduling for Estimation over Lossy Networks</i>, <b>IEEE Conference on Decision and Control</b>, Maui, USA, Dec 10-13, 2012</li>
-    <li>Yilin Mo, Emanuele Garone, Alessandro Casavola and Bruno Sinopoli, <i>Stochastic Sensor Scheduling in Wireless Sensor Networks with General Graph Topology</i>, <b>American Control Conference</b>, Maui, USA, Dec 10-13, 2012</li>
-    <li>Yilin Mo, Jo&atilde;o Hespanha and Bruno Sinopoli, <i>Robust Detection in the Presence of Integrity Attacks</i>, <b>American Control Conference</b>, Montreal, Canada, Jun 27-29, 2012</li>
-    <li>Yilin Mo and Bruno Sinopoli, <i>Integrity Attacks on Cyber-Physical Systems</i>, <b>Conference on High Confidence Networked Systems, CPS Week</b>, Beijing, China, Apr 17-19, 2012</li>
-    <li>Yilin Mo and Bruno Sinopoli, <i>Kalman Filtering with Intermittent Observations: Critical Value for Second Order System</i>, <b>IFAC World Congress</b>, Milan, Italy, Aug 28-Sep 2, 2011</li>
-    <li>Rohan Chabukswar, Yilin Mo, and Bruno Sinopoli, <i>Detecting Integrity Attacks on SCADA Systems</i>, <b>IFAC World Congress</b>, Milan, Italy, Aug 28-Sep 2, 2011</li>
-    <li>Yilin Mo and Bruno Sinopoli, <i>Secure Data Transmission Protocol in Multi-Hop Sensor Networks</i>, <b>Workshop on Foundations of Dependable and Secure Cyber-Physical Systems, CPS Week</b>, Chicago, USA, Apr 11-14, 2011</li>
-    <li>Wei Wang and Yilin Mo and John A. Ozolek and Gustavo K. Rohde, <i>CHARACTERIZING MORPHOLOGY DIFFERENCES FROM IMAGE DATA USING A MODIFIED FISHER CRITERION</i>, <b>8th IEEE International Symposium on Biomedical Imaging</b>, Chicago, USA, Mar 30-Apr 2, 2011</li>
-    <li>Yilin Mo, Emanuele Garone, Alessandro Casavola, and Bruno Sinopoli, <i>Sensor Scheduling for Energy Constrained Estimation in Multi-Hop Wireless Sensor Networks</i>, <b>IEEE Conference on Decision and Control</b>, Atlanta, USA, Dec 15-17, 2010</li>
-    <li>Yilin Mo, Emanuele Garone, Alessandro Casavola, and Bruno Sinopoli, <i>False Data Injection Attacks against State Estimation in Wireless Sensor Networks</i>, <b>IEEE Conference on Decision and Control</b>, Atlanta, USA, Dec 15-17, 2010</li>
-    <li>Yilin Mo and Bruno Sinopoli, <i>Communication Complexity and Energy Efficient Consensus Algorithm</i>, <b>IFAC Workshop on Distributed Estimation and Control in Networked Systems</b>, Annecy, France, Sep 13-14, 2010</li>
-    <li>Le Xie, Yilin Mo, and Bruno Sinopoli, <i>False Data Injection Attacks in Electricity Markets</i>, <b>IEEE International Conference on Smart Grid Communications</b>, Gaithersburg, USA, Oct 4-6, 2010</li>
-    <li>Yilin Mo and Bruno Sinopoli, <i><a href="/papers/scs2010.html">False Data Injection Attacks in Control Systems</a></i>, <b>First Workshop on Secure Control Systems, CPS Week</b>, Stockholm, Sweden, Apr 13-14, 2010</li>
-    <li>Yilin Mo and Bruno Sinopoli, <i>Secure Control Against Replay Attacks</i>, <b>Allerton Conference on Communication, Control, and Computing</b>, Monticello, USA, Sep 30-Oct 2 2009</li>
-    <li>Yilin Mo, Roberto Ambrosino, and Bruno Sinopoli, <i>A Convex Optimization Approach of Multi-Step Sensor Selection under Correlated Noise</i>, <b>Allerton Conference on Communication, Control, and Computing</b>, Monticello, USA, Sep 30-Oct 2009</li>
-    <li>Yilin Mo, Roberto Ambrosino, and Bruno Sinopoli, <i>Network Energy Minimization via Sensor Selection and Topology Control</i>, <b>IFAC Workshop on Distributed Estimation and Control in Networked Systems</b>, Venice, Italy, Sep 24-26, 2009</li>
-    <li>Yilin Mo and Ling Shi and Roberto Ambrosino and Bruno Sinopoli, <i>Network Lifetime Maximization via Sensor Selection</i>, <b>7th Asian Control Conference</b>, Hong Kong, China, Aug 27-29, 2009</li>
-    <li>Yilin Mo and Bruno Sinopoli, <i>A Characterization Of The Critical Value For Kalman Filtering With Intermittent Observations</i>, <b>IEEE Conference on Decision and Control</b>, Cancun, Mexico, Dec 9-11, 2008</li>
-  </ol>
-</section>
+  {% endif %}
+{% endfor %}
